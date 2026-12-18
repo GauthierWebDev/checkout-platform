@@ -19,7 +19,7 @@
 - `POST /api/quote` : calcule le total d'un panier
 - Arrêt propre sur `SIGTERM`, pour terminer les requêtes en cours quand un pod est remplacé
 
-`/healthz` indique que l'API répond, pas que ses calcus sont justes.
+`/healthz` indique que l'API répond, pas que ses calculs sont justes.
 
 ## Étape 4 - Configuration par environnement
 
@@ -30,3 +30,12 @@
 
 La même image servira en dev, staging et prod : seule la configuration change.
 La clé de paiement est fictive et ne sera jamais versionnée.
+
+## Étape 5 - Construction et publication de l'image
+
+- Image Docker de `checkout-api`, exécutée sans droits root
+- GitHub Actions lance les tests à chaque pull request et à chaque push sur `dev` ou `main`
+- Un tag Git (`1.0.0`) publie l'image du même numéro sur `ghrc.io`, en amd64 et arm64
+
+La CI publie l'image, mais n'a aucuna ccès au cluster : c'est ArgoCD qui viendra lire Git.
+Chaque version a son propre tag, juamais `latest`, pour qu'un retour en arrière retrouve exactement l'ancienne image.
