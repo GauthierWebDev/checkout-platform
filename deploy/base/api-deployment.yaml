@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+spec:
+  selector:
+    matchLabels:
+      app: checkout-api
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+    spec:
+      containers:
+        - name: checkout-api
+          image: ghcr.io/gauthierwebdev/checkout-api
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: checkout-api-config
+          env:
+            - name: PAYMENT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: checkout-payment
+                  key: api-key
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 10
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
