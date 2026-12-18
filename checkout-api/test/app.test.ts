@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
+import packageJson from "../package.json" with { type: "json" };
 import { createApp } from "../src/app.ts";
 
-const app = createApp();
+const app = createApp({
+  environment: "staging",
+  paymentMode: "sandbox",
+  paymentApiKey: "fake-key",
+});
+
 let baseUrl: string;
 
 before(async () => {
@@ -50,4 +56,27 @@ test("answers 400 to an invalid cart", async () => {
   const response = await postQuote([{ productId: "unknown", quantity: 1 }]);
 
   assert.equal(response.status, 400);
+});
+
+test("describes the running environment without the payment key", async () => {
+  const response = await fetch(`${baseUrl}/api/info`);
+
+  assert.deepEqual(await response.json(), {
+    environment: "staging",
+    version: packageJson.version,
+    paymentMode: "sandbox",
+  });
+});
+
+test("places an order", async () => {
+  const response = await fetch(`${baseUrl}/api/orders`, {
+    method: "POST",
+    body: JSON.stringify({ items: [{ productId: "headphones", quantity: 1 }] }),
+  });
+  const order = await response.json();
+
+  assert.equal(response.status, 201);
+  assert.ok(order.id);
+  assert.equal(order.total, 10000);
+  assert.equal(order.paymentMode, "sandbox");
 });
