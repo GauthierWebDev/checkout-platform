@@ -12,5 +12,5 @@ replicas:
 configMapGenerator:
   - name: checkout-api-config
     literals:
-      - APP_DEV=dev
+      - APP_ENV=dev
       - PAYMENT_MODE=sandbox
