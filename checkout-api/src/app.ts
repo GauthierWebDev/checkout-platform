@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { PRODUCTS } from "./pricing.ts";
 
 export function createApp() {
   return createServer(handleRequest);
@@ -8,6 +9,8 @@ function handleRequest(request: IncomingMessage, response: ServerResponse) {
   switch (`${request.method} ${request.url}`) {
     case "GET /healthz":
       return sendJson(response, 200, { status: "ok" });
+    case "GET /api/products":
+      return sendJson(response, 200, PRODUCTS);
     default:
       return sendJson(response, 404, { error: "Not found" });
   }

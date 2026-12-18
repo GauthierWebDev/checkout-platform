@@ -24,3 +24,10 @@ test("answers 404 to an unknown route", async () => {
 
   assert.equal(response.status, 404);
 });
+
+test("lists the products", async () => {
+  const response = await fetch(`${baseUrl}/api/products`);
+  const products = await response.json();
+
+  assert.equal(products.length, 3);
+});
