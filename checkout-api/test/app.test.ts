@@ -31,3 +31,23 @@ test("lists the products", async () => {
 
   assert.equal(products.length, 3);
 });
+
+function postQuote(items: unknown) {
+  return fetch(`${baseUrl}/api/quote`, {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  });
+}
+
+test("returns the total of a cart", async () => {
+  const response = await postQuote([{ productId: "headphones", quantity: 1 }]);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { total: 10000 });
+});
+
+test("answers 400 to an invalid cart", async () => {
+  const response = await postQuote([{ productId: "unknown", quantity: 1 }]);
+
+  assert.equal(response.status, 400);
+});
