@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import packageJson from "../package.json" with { type: "json" };
 import { InvalidCartError, parseCart } from "./cart.ts";
@@ -37,6 +38,15 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse,
     case "POST /api/quote": {
       const items = parseCart(await readBody(request));
       return sendJson(response, 200, { total: calculateTotal(items) });
+    }
+    case "POST /api/orders": {
+      const items = parseCart(await readBody(request));
+      // * Paiement simulé (aucun prestataire n'est appelé, la clé ne sort jamais de l'API)
+      return sendJson(response, 201, {
+        id: randomUUID(),
+        total: calculateTotal(items),
+        paymentMode: config.paymentMode,
+      });
     }
     default:
       return sendJson(response, 404, { error: "Not found" });

@@ -67,3 +67,16 @@ test("describes the running environment without the payment key", async () => {
     paymentMode: "sandbox",
   });
 });
+
+test("places an order", async () => {
+  const response = await fetch(`${baseUrl}/api/orders`, {
+    method: "POST",
+    body: JSON.stringify({ items: [{ productId: "headphones", quantity: 1 }] }),
+  });
+  const order = await response.json();
+
+  assert.equal(response.status, 201);
+  assert.ok(order.id);
+  assert.equal(order.total, 10000);
+  assert.equal(order.paymentMode, "sandbox");
+});
