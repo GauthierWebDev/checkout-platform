@@ -1,13 +1,15 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import packageJson from "../package.json" with { type: "json" };
 import { InvalidCartError, parseCart } from "./cart.ts";
+import type { Config } from "./config.ts";
 import { calculateTotal, PRODUCTS } from "./pricing.ts";
 
 const MAX_BODY_LENGTH = 10000;
 
-export function createApp() {
+export function createApp(config: Config) {
   return createServer(async (request, response) => {
     try {
-      await handleRequest(request, response);
+      await handleRequest(request, response, config);
     } catch (error) {
       if (error instanceof InvalidCartError) {
         sendJson(response, 400, { error: error.message });
@@ -20,10 +22,16 @@ export function createApp() {
   });
 }
 
-async function handleRequest(request: IncomingMessage, response: ServerResponse) {
+async function handleRequest(request: IncomingMessage, response: ServerResponse, config: Config) {
   switch (`${request.method} ${request.url}`) {
     case "GET /healthz":
       return sendJson(response, 200, { status: "ok" });
+    case "GET /api/info":
+      return sendJson(response, 200, {
+        environment: config.environment,
+        version: packageJson.version,
+        paymentMode: config.paymentMode,
+      });
     case "GET /api/products":
       return sendJson(response, 200, PRODUCTS);
     case "POST /api/quote": {
