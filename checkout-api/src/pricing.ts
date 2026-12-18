@@ -1,12 +1,9 @@
+import { type CartItem, InvalidCartError } from "./cart.ts";
+
 export type Product = {
   id: string;
   name: string;
   price: number;
-}
-
-export type CartItem = {
-  productId: string;
-  quantity: number;
 }
 
 export const PRODUCTS: Product[] = [
@@ -22,9 +19,9 @@ export function calculateTotal(items: CartItem[]): number {
 function calculateItemPrice({ productId, quantity }: CartItem): number {
   const product = PRODUCTS.find(({ id }) => id === productId);
 
-  if (!product) throw new Error(`Unknown product: ${productId}`);
+  if (!product) throw new InvalidCartError(`Unknown product: ${productId}`);
   if (!Number.isInteger(quantity) || quantity < 1) {
-    throw new Error(`Invalid quantity: ${quantity}`);
+    throw new InvalidCartError(`Invalid quantity: ${quantity}`);
   }
 
   return product.price * quantity;
