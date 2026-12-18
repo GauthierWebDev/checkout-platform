@@ -39,3 +39,87 @@ La clé de paiement est fictive et ne sera jamais versionnée.
 
 La CI publie l'image, mais n'a aucuna ccès au cluster : c'est ArgoCD qui viendra lire Git.
 Chaque version a son propre tag, juamais `latest`, pour qu'un retour en arrière retrouve exactement l'ancienne image.
+
+## Étape 6 - Description des trois environnements
+
+- `deploy/base` : Deployment et Service communs
+- `deploy/overlays` : uniquement ce qui change en dev, staging et prod (namespace, réplicas, version, configuration)
+- Vérification du rendu avec `kubectl kustomize deploy/overlays/prod`
+
+### Prise de décision - Kustomize VS Helm
+
+Les environnements ne diffèrent que par quelques valeurs. Les manifests restent du YAML lisible.
+
+---
+
+Le secret de paiement est référencé par son nom, mais sa valeur n'est jamais dans Git.
+
+Rendu de prod (`kubectl kustomize deploy/overlays/prod`) :
+
+```yaml
+apiVersion: v1
+data:
+  APP_ENV: prod
+  PAYMENT_MODE: live
+kind: ConfigMap
+metadata:
+  name: checkout-api-config-7t92679f74
+  namespace: checkout-prod
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-api
+  namespace: checkout-prod
+spec:
+  ports:
+    - port: 80
+      targetPort: 3000
+  selector:
+    app: checkout-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: checkout-prod
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: checkout-api
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+    spec:
+      containers:
+        - env:
+            - name: PAYMENT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: checkout-payment
+          envFrom:
+            - configMapRef:
+                name: checkout-api-config-7t92679f74
+          image: ghcr.io/gauthierwebdev/checkout-api:1.0.0
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 10
+          name: checkout-api
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+          resources:
+            limits:
+              memory: 192Mi
+            requests:
+              cpu: 25m
+              memory: 64Mi
+```
