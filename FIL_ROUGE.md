@@ -19,7 +19,7 @@
 - `POST /api/quote` : calcule le total d'un panier
 - Arrêt propre sur `SIGTERM`, pour terminer les requêtes en cours quand un pod est remplacé
 
-`/healthz` indique que l'API répond, pas que ses calcus sont justes.
+`/healthz` indique que l'API répond, pas que ses calculs sont justes.
 
 ## Étape 4 - Configuration par environnement
 
